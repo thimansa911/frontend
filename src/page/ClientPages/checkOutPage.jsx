@@ -17,13 +17,11 @@ export default function CartPage() {
 
   useEffect(()=>{
     const token = localStorage.getItem("token")
-    if(token == null){
+    if(!token){
       toast.error("Please log in to place an order")
       navigate("/login")
-
     }else{
       axios.get(import.meta.env.VITE_BACKEND_URL+"/api/user/userinfo",{
-        
         headers:{
           Authorization:`Bearer ${token}`
         }
@@ -35,24 +33,19 @@ export default function CartPage() {
           setAddress(res.data.user.address)
           setPhoneNumber(res.data.user.phoneNumber)
         }
-      ).catch(
-        (error)=>{
+      ).catch((error)=>{
           console.error(error)
-        }
-      )
+      })
     }
-  },[]
-)
-  
-  // If cart is empty, redirect user
-    useEffect(() => {
+  },[])
+
+  useEffect(() => {
     if (!location.state?.item || location.state.item.length === 0) {
       toast.error("Please select items to checkout");
       navigate("/");
     }
   }, []);
 
-  // Place order function
   async function placeOrder() {
     const token = localStorage.getItem("token");
     if (!token) {
@@ -61,14 +54,13 @@ export default function CartPage() {
       return;
     }
 
-    // Create order payload with all required fields
     const order = {
-      orderId: Date.now().toString(),      // Unique order ID
-      email:user.email,           // Replace with actual logged-in user email
-      firstName: firstName,
-      lastName: lastName,
-      address: address,
-      phoneNumber: phoneNumber,
+      orderId: Date.now().toString(),
+      email:user?.email,
+      firstName,
+      lastName,
+      address,
+      phoneNumber,
       items: cart.map((item) => ({
         productId: item.productId,
         qty: item.quantity,
@@ -78,114 +70,98 @@ export default function CartPage() {
       })),
     };
 
-    console.log("Order payload:", order);
-
     try {
-      const response = await axios.post(import.meta.env.VITE_BACKEND_URL+"/api/order/create", // Use full backend URL
-        order,
-        {
-          headers: {
-            Authorization: "Bearer " + token,
-          },
-        }
-      );
+      await axios.post(import.meta.env.VITE_BACKEND_URL+"/api/order/create", order, {
+        headers: { Authorization: "Bearer " + token },
+      });
 
-      console.log("Order response:", response.data);
       toast.success("Order placed successfully");
-
-      // Clear cart after successful order
       setCart([]);
-      navigate("/"); // Redirect to home page
+      navigate("/");
     } catch (error) {
-      console.error("Order error:", error);
+      console.error(error);
       toast.error("Failed to place order");
     }
   }
 
-  // Calculate total
   function getTotal() {
     return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   }
 
   return (
-    <div className="w-full flex flex-col items-center gap-5 bg-gray-100">
+    <div className="w-full min-h-screen flex flex-col items-center gap-4 bg-gray-100 p-2 md:p-6">
+      
+      {/* Cart Items */}
       {cart.map((item, index) => (
-        <div
-          key={item.productId}
-          className="relative gap-10 font-bold cursor-pointer w-160 h-28 hover:shadow-2xl border border-black flex bg-white flex-row justify-center items-center"
+        <div key={item.productId} 
+          className="relative w-full max-w-md sm:max-w-2xl bg-white border border-black flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-4 p-2 sm:p-4 rounded-lg hover:shadow-2xl"
         >
-          <div className="w-25 h-full justify-center items-center flex">
-            <img src={item.image} className="object-cover h-24 w-24" />
+          {/* Image */}
+          <div className="w-full sm:w-24 h-24 sm:h-28 flex justify-center items-center">
+            <img src={item.image} className="object-cover w-24 h-24 sm:w-28 sm:h-28 rounded-md" />
           </div>
-          <div className="w-60 h-full items-center flex flex-col gap-1 justify-center">
-            <span>{item.name}</span>
-            <span>
-              LKR.
-              {(item.price * item.quantity).toLocaleString("en-us", {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
+
+          {/* Name & Price */}
+          <div className="flex-1 flex flex-col items-center sm:items-start justify-center gap-1">
+            <span className="font-bold text-sm sm:text-base text-center sm:text-left">{item.name}</span>
+            <span className="font-semibold text-sm sm:text-base">
+              LKR.{(item.price * item.quantity).toLocaleString("en-us",{minimumFractionDigits: 2, maximumFractionDigits: 2})}
             </span>
-            <span>Qty : {item.quantity}</span>
+            <span className="text-sm sm:text-base">Qty : {item.quantity}</span>
           </div>
-          <div className="w-50 h-full justify-center items-center flex gap-4">
-            <button
-              onClick={() => {
+
+          {/* Quantity Buttons */}
+          <div className="flex gap-2 items-center">
+            <button onClick={() => {
                 const newCart = [...cart];
                 newCart[index].quantity += 1;
                 setCart(newCart);
               }}
-              className="active:translate-y-1 cursor-pointer rounded-full w-6 h-6 bg-black p-1"
-            >
-              <BiPlus className="text-white" />
+              className="active:translate-y-1 cursor-pointer rounded-full w-6 h-6 bg-black flex justify-center items-center p-1">
+              <BiPlus className="text-white text-sm sm:text-base"/>
             </button>
-            <button
-              onClick={() => {
+
+            <button onClick={() => {
                 const newCart = [...cart];
                 newCart[index].quantity -= 1;
                 if (newCart[index].quantity <= 0) newCart.splice(index, 1);
                 setCart(newCart);
               }}
-              className="active:translate-y-1 cursor-pointer rounded-full w-6 h-6 bg-black p-1"
-            >
-              <FaMinus className="text-white" />
+              className="active:translate-y-1 cursor-pointer rounded-full w-6 h-6 bg-black flex justify-center items-center p-1">
+              <FaMinus className="text-white text-sm sm:text-base"/>
             </button>
           </div>
-          <button
-            onClick={() => {
+
+          {/* Delete Button */}
+          <button onClick={() => {
               const newCart = [...cart];
               newCart.splice(index, 1);
               setCart(newCart);
             }}
-            className="absolute left-238"
-          >
-            <FaDeleteLeft className="text-red-500 font-bold text-2xl cursor-pointer hover:text-3xl active:translate-y-1" />
+            className="absolute top-1 right-1 sm:top-2 sm:right-2">
+            <FaDeleteLeft className="text-red-500 font-bold text-xl sm:text-2xl cursor-pointer hover:scale-110 active:translate-y-1"/>
           </button>
         </div>
       ))}
-      <div className="w-160 h-40 flex flex-wrap items-center gap-4 justify-center"> 
-        <input type="text" onChange={(e)=>{setFirstName(e.target.value)}} value={firstName} placeholder="First Name" className="w-60 h-10 p-2 border border-black"></input>
-        <input type="text" onChange={(e)=>{setLastName(e.target.value)}} value={lastName} placeholder="Last Name" className="w-60 h-10 p-2 border border-black"></input>
-        <input type="text" onChange={(e)=>{setAddress(e.target.value)}} value={address} placeholder="Address" className="w-60 h-10 p-2 border border-black"></input>
-        <input type="text" onChange={(e)=>{setPhoneNumber(e.target.value)}} value={phoneNumber} placeholder="Phone Number" className="w-60 h-10 p-2 border border-black"></input>
+
+      {/* User Info Inputs */}
+      <div className="w-full max-w-md sm:max-w-2xl flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-4 justify-center">
+        <input type="text" onChange={(e)=>{setFirstName(e.target.value)}} value={firstName} placeholder="First Name" className="w-full sm:w-60 h-10 p-2 border border-black rounded"/>
+        <input type="text" onChange={(e)=>{setLastName(e.target.value)}} value={lastName} placeholder="Last Name" className="w-full sm:w-60 h-10 p-2 border border-black rounded"/>
+        <input type="text" onChange={(e)=>{setAddress(e.target.value)}} value={address} placeholder="Address" className="w-full sm:w-60 h-10 p-2 border border-black rounded"/>
+        <input type="text" onChange={(e)=>{setPhoneNumber(e.target.value)}} value={phoneNumber} placeholder="Phone Number" className="w-full sm:w-60 h-10 p-2 border border-black rounded"/>
       </div>
-      <div className="w-160 h-30 bg-red-300 p-4 flex justify-end items-center relative">
-        <div className="w-50 h-full items-center justify-center flex text-bold text-xl">
-          Total : LKR.
-          {getTotal().toLocaleString("en-us", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })}
+
+      {/* Total & Place Order */}
+      <div className="w-full max-w-md sm:max-w-2xl bg-red-300 p-4 flex flex-col sm:flex-row justify-between items-center rounded-lg gap-2 sm:gap-0">
+        <div className="font-bold text-base sm:text-xl">
+          Total: LKR.{getTotal().toLocaleString("en-us",{minimumFractionDigits: 2, maximumFractionDigits: 2})}
         </div>
-        <div className="w-40 h-full flex justify-center items-center absolute left-1">
-          <button
-            onClick={placeOrder}
-            className="w-25 h-12 bg-blue-400 text-white hover:bg-white hover:text-blue-400 active:translate-y-1 rounded-2xl cursor-pointer"
-          >
-            Place order
-          </button>
-        </div>
+        <button onClick={placeOrder} className="w-full sm:w-auto h-12 px-4 sm:px-6 bg-blue-400 text-white hover:bg-white hover:text-blue-400 active:translate-y-1 rounded-2xl cursor-pointer font-semibold">
+          Place Order
+        </button>
       </div>
+
     </div>
   );
 }

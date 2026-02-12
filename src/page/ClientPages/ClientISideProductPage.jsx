@@ -32,9 +32,10 @@ function ClientSideProductPage(){
     )
 
     return(
-    <div className="w-full bg-gray-100">
+    <div className="w-full bg-gray-100 min-h-screen p-2 md:p-4">
         {
-            isLoading? <LoaderFunction/> : <div className="w-full h-full flex-wrap gap-6 justify-center ite flex">
+            isLoading? <LoaderFunction/> : 
+            <div className="w-full flex flex-wrap gap-4 sm:gap-6 justify-center items-center">
                 {
                     product.map(
                         (product)=>{

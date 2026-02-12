@@ -35,30 +35,37 @@ function LoginPage(){
     }
 
     return(
-        <div className="w-screen h-screen flex justify-center items-center bg-red-500">
-            <div className="w-100 h-120 bg-black rounded-2xl">
-                <h1 className="text-red-500  h-20 w-100 font-bold text-center text-4xl p-4">Login</h1>
+        <div className="w-screen h-screen flex justify-center items-center bg-red-500 p-2">
+            <div className="w-full max-w-sm sm:max-w-md bg-black rounded-2xl p-4">
+                <h1 className="text-red-500 font-bold text-center text-3xl sm:text-4xl p-4">Login</h1>
 
-                <div className="h-30 w-100 flex-col flex p-4">
-                    <h1 className="text-red-500 text-[18px]">Email</h1>
-                    <input type="text" className="text-white p-2 border-white border-2 w-90" onChange={
-                        (e)=>{
-                            setEmail(e.target.value)
-                        }
-                    }></input>
-                </div>
+                <div className="flex flex-col gap-4">
+                    <div className="flex flex-col">
+                        <h1 className="text-red-500 text-[16px] sm:text-[18px] mb-1">Email</h1>
+                        <input 
+                            type="text" 
+                            className="text-white p-2 border-white border-2 w-full rounded"
+                            onChange={(e)=>{ setEmail(e.target.value) }}
+                        />
+                    </div>
 
-                 <div className="h-30 w-100 flex-col flex p-4">
-                    <h1 className="text-red-500 text-[18px]">Password</h1>
-                    <input type="text" className="text-white p-2 border-white border-2 w-90" onChange={
-                        (e)=>{
-                            setPassword(e.target.value)
-                        }
-                    }></input>
+                    <div className="flex flex-col">
+                        <h1 className="text-red-500 text-[16px] sm:text-[18px] mb-1">Password</h1>
+                        <input 
+                            type="password" 
+                            className="text-white p-2 border-white border-2 w-full rounded"
+                            onChange={(e)=>{ setPassword(e.target.value) }}
+                        />
+                    </div>
                 </div>
                 
-                <div className="h-24 w-100 flex items-center justify-center">
-                <button className="bg-blue-400 p-3 h-14 w-44 rounded-full text-[18px] cursor-pointer active:translate-y-1" onClick={handleLogin}>Login</button>
+                <div className="flex items-center justify-center mt-6">
+                    <button 
+                        className="bg-blue-400 p-3 h-14 w-40 sm:w-44 rounded-full text-[16px] sm:text-[18px] cursor-pointer active:translate-y-1"
+                        onClick={handleLogin}
+                    >
+                        Login
+                    </button>
                 </div>
             </div>
         </div>
