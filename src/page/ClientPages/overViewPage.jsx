@@ -16,9 +16,11 @@ function ProductOverView(){
 
     useEffect(()=>{
         if(isLoading){
+            const token = localStorage.getItem("token")
             axios.get(import.meta.env.VITE_BACKEND_URL+"/api/product/info/"+productId,{
             headers:{
-                Authorization:"Bearer "+localStorage.getItem("token")
+                Authorization:"Bearer "+token
+                
             }
         }).then(
             (res)=>{

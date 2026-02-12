@@ -90,7 +90,7 @@ function AdminUpdateProductPage(){
         <div className="w-full h-full flex justify-center items-center">
             <div className="w-180 h-130 bg-red-300 rounded-2xl flex flex-col justify-between p-6">
                 <h1 className="font-bold text-2xl">Update product</h1>
-                <input disabled value={productId} onChange={(e)=>{setProductId(e.target.value)}} type="text" className="border-2 border-black p-1"/>
+                <input disabled value={productId} type="text" className="border-2 border-black p-1"/>
                 <input placeholder="Name" value={productName} onChange={(e)=>{setProductName(e.target.value)}} type="text" className="border-2 border-black p-1"/>
                 <input placeholder="Price" value={productPrice} onChange={(e)=>{setProductPrice(e.target.value)}} type="number" className="border-2 border-black p-1"/>
                 <input placeholder="Label Price" value={productLabelPrice} onChange={(e)=>{setProductLabelPrice(e.target.value)}} type="number" className="border-2 border-black p-1"/>

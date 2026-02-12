@@ -8,8 +8,42 @@ import axios from "axios";
 export default function CartPage() {
   const location = useLocation();
   const [cart, setCart] = useState(location.state?.item || []);
+  const [user, setUser] = useState(null)
+  const [firstName , setFirstName ] = useState("")
+  const [lastName, setLastName ] = useState("")
+  const [address , setAddress] = useState("")
+  const [phoneNumber, setPhoneNumber ] = useState("")
   const navigate = useNavigate();
 
+  useEffect(()=>{
+    const token = localStorage.getItem("token")
+    if(token == null){
+      toast.error("Please log in to place an order")
+      navigate("/login")
+
+    }else{
+      axios.get(import.meta.env.VITE_BACKEND_URL+"/api/user/userinfo",{
+        
+        headers:{
+          Authorization:`Bearer ${token}`
+        }
+      }).then(
+        (res)=>{
+          setUser(res.data.user)
+          setFirstName(res.data.user.firstName)
+          setLastName(res.data.user.lastName)
+          setAddress(res.data.user.address)
+          setPhoneNumber(res.data.user.phoneNumber)
+        }
+      ).catch(
+        (error)=>{
+          console.error(error)
+        }
+      )
+    }
+  },[]
+)
+  
   // If cart is empty, redirect user
     useEffect(() => {
     if (!location.state?.item || location.state.item.length === 0) {
@@ -30,11 +64,11 @@ export default function CartPage() {
     // Create order payload with all required fields
     const order = {
       orderId: Date.now().toString(),      // Unique order ID
-      email: "user@example.com",           // Replace with actual logged-in user email
-      firstName: "hello",
-      lastName: "yoyo",
-      address: "gg",
-      phoneNumber: "gb",
+      email:user.email,           // Replace with actual logged-in user email
+      firstName: firstName,
+      lastName: lastName,
+      address: address,
+      phoneNumber: phoneNumber,
       items: cart.map((item) => ({
         productId: item.productId,
         qty: item.quantity,
@@ -47,8 +81,7 @@ export default function CartPage() {
     console.log("Order payload:", order);
 
     try {
-      const response = await axios.post(
-        "http://localhost:5000/api/order/create", // Use full backend URL
+      const response = await axios.post(import.meta.env.VITE_BACKEND_URL+"/api/order/create", // Use full backend URL
         order,
         {
           headers: {
@@ -130,7 +163,12 @@ export default function CartPage() {
           </button>
         </div>
       ))}
-
+      <div className="w-160 h-40 flex flex-wrap items-center gap-4 justify-center"> 
+        <input type="text" onChange={(e)=>{setFirstName(e.target.value)}} value={firstName} placeholder="First Name" className="w-60 h-10 p-2 border border-black"></input>
+        <input type="text" onChange={(e)=>{setLastName(e.target.value)}} value={lastName} placeholder="Last Name" className="w-60 h-10 p-2 border border-black"></input>
+        <input type="text" onChange={(e)=>{setAddress(e.target.value)}} value={address} placeholder="Address" className="w-60 h-10 p-2 border border-black"></input>
+        <input type="text" onChange={(e)=>{setPhoneNumber(e.target.value)}} value={phoneNumber} placeholder="Phone Number" className="w-60 h-10 p-2 border border-black"></input>
+      </div>
       <div className="w-160 h-30 bg-red-300 p-4 flex justify-end items-center relative">
         <div className="w-50 h-full items-center justify-center flex text-bold text-xl">
           Total : LKR.
